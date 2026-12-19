@@ -1,11 +1,15 @@
+
+
+
+mod pobieranie_z_api;
+
 mod weather;
 
+mod inpost;
 
 
-
-
-use serde::Serialize;
-use tiny_http::{Server, Response};
+use serde::Serialize; // do json
+use tiny_http::{Server, Response, StatusCode}; 
 
 
 
@@ -35,18 +39,29 @@ fn main(){
     
 
     for req in server.incoming_requests() {
-        let odpowiedz = match req.url() {
+        let (status, odpowiedz) = match req.url() {
             "/weather" => match weather::pobierz_pogoda_meteo() {
-                Ok(struktura) => pakowanie_struktury_do_json(struktura),
+                Ok(struktura) => (200,pakowanie_struktury_do_json(struktura)),
                 Err(blad) => {
                     eprintln!("Blad w /weather: {}", blad);
-                    blad
+                    (502, "blad pobierania pogody".to_string())
                 }
             },
+
+            "/inpost" => match inpost::pobierz_inpost() {
+                Ok(struktura) => (200, pakowanie_struktury_do_json(struktura)),
+                Err(blad) => {
+                    eprintln!("Blad w /inpost: {}", blad);
+                    (502, "blad pobierania inpost".to_string())
+                }
+            },
+
+
             
-            _ => "404 - nie ma takiej strony".to_string(),
+            _ => (404, "404 - nie ma takiej strony".to_string()),
         };
-        let _ = req.respond(Response::from_string(odpowiedz)); // wysylanie do html
+        let _ = req.respond(Response::from_string(odpowiedz).with_status_code(StatusCode(status)));
+
     }
 
 }
