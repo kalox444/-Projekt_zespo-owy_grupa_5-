@@ -15,7 +15,7 @@ pub fn pobierz_akcje() -> Result<Vec<Akcja>, String>
     let lista = [
         ("Złoto", "GC=F"),
         ("Srebro", "SI=F"),
-        ("KGHM", "KGH.WA"),
+        ("KGHM", "KGH.WA"), 
         ("Grupa Azoty", "ATT.WA"),
         ("CD Projekt", "CDR.WA"),
     ];
@@ -29,12 +29,20 @@ pub fn pobierz_akcje() -> Result<Vec<Akcja>, String>
         let text = match pobieranie_z_api::pobierz_tekst(&url)
         {
             Ok(t) => t,
-            Err(err) => return Err(err),
+            Err(err) => 
+            {
+                eprintln!("blad pobierania ({nazwa}) - {err}");
+                continue;
+            }
         };
 
         let json: Value = match serde_json::from_str(&text) { // zamiana stringa w jsona
             Ok(v) => v,
-            Err(err) => return Err(format!("blad json ({nazwa}) -  {err}")),
+            Err(err) => 
+            { 
+                eprintln!("blad json ({nazwa}) -  {err}");
+                continue;
+            }
         };
 
         let dane = &json["chart"]["result"][0]["meta"];
@@ -66,5 +74,11 @@ pub fn pobierz_akcje() -> Result<Vec<Akcja>, String>
         wyniki.push(Akcja { spolka: nazwa.to_string(), cena: format!("{cena:.2} {waluta}"), data, });
     }
 
+
+    if wyniki.is_empty() {
+        return Err("nie udalo sie pobrac zadnej spolki".to_string());
+    }
+        
+    
     Ok(wyniki)
 }
