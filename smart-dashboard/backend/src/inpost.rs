@@ -50,5 +50,6 @@ pub fn pobierz_inpost() -> Result<InpostDoJson, String> {
         pm25,
         pm10,
         godzina
-    })
+        }
+    )
 }
