@@ -44,9 +44,9 @@ pub fn pobierz_imgw() -> Result<Vec<Ostrzezenie>, String> {
 
         let mut dotyczy_mojego_terenu = false;
 
-        for kod_kiedy in teryty 
+        for kod in teryty 
         {
-            let k = match kod_kiedy.as_str() 
+            let k = match kod.as_str() 
             {
                 Some(s) => s,
                 None => continue,
@@ -66,7 +66,7 @@ pub fn pobierz_imgw() -> Result<Vec<Ostrzezenie>, String> {
 
         let zdarzenie = wpis["nazwa_zdarzenia"].as_str().unwrap_or("").to_string();
         let stopien = wpis["stopien"].as_str().unwrap_or("").to_string();
-        let od_kiedy = wpis["obowiazuje_od_kiedy"].as_str().unwrap_or("").to_string();
+        let od_kiedy = wpis["obowiazuje_od"].as_str().unwrap_or("").to_string();
         let do_kiedy = wpis["obowiazuje_do"].as_str().unwrap_or("").to_string();
         let tresc = wpis["tresc"].as_str().unwrap_or("").to_string();
 
