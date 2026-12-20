@@ -1,7 +1,7 @@
 use crate::pobieranie_z_api;
 use serde::Serialize;
 
-#[derive(Serialize, PartialEq, Eq, PartialOrd, Ord)]
+#[derive(Serialize)]
 pub struct Wydarzenie
 {
     pub data: String,
@@ -14,7 +14,7 @@ pub fn pobierz_kalendarze() -> Result<Vec<Wydarzenie>, String>
     let dzisiaj = teraz_data.format("%Y%m%d").to_string();
     let jutro = (teraz_data + chrono::Duration::days(1)).format("%Y%m%d").to_string();
 
-    let url = "link_do_kalendarza";
+    let url = "https://calendar.google.com/calendar/ical/celcomalto%40gmail.com/private-521d2e2f9729f50009e487ad75b3179f/basic.ics";
 
     let text = match pobieranie_z_api::pobierz_tekst(url)
     {
