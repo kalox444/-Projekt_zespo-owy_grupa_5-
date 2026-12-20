@@ -9,7 +9,8 @@ pub struct Wylaczenie
     pub tresc: String,
 }
 
-pub fn pobierz_energa() -> Result<Vec<Wylaczenie>, String> {
+pub fn pobierz_energa() -> Result<Vec<Wylaczenie>, String> 
+{
     let url = "https://energa-operator.pl/__system/api/document/EXTERNAL_DOCUMENT-305647";
 
     let text = match pobieranie_z_api::pobierz_tekst(url) 
@@ -30,7 +31,7 @@ pub fn pobierz_energa() -> Result<Vec<Wylaczenie>, String> {
         None => return Err("brak 'shutdowns' w json".to_string()),
     };
 
-    let mut pasujace = Vec::new();
+    let mut wyniki = Vec::new();
 
     for wpis in lista 
     {
@@ -46,31 +47,28 @@ pub fn pobierz_energa() -> Result<Vec<Wylaczenie>, String> {
             None => continue,
         };
 
-        let w_zukowie = opis.contains("Żukowo") || opis.contains("Żukowie");
-        let moja_ulica = opis.contains("Mickiewicz") || opis.contains("Broniewskiego");
-
-        if !(w_zukowie && moja_ulica) {
+        if !opis.contains("Żukowo") && !opis.contains("Żukowie") 
+        {
             continue;
         }
 
-        pasujace.push((start, opis));
-    }
-
-    pasujace.sort(); 
-
-    pasujace.truncate(10);
-
-    let mut wyniki = Vec::new();
-
-    for (start, opis) in pasujace 
-    {
-        wyniki.push(Wylaczenie
+        if !opis.contains("Mickiewicz") && !opis.contains("Broniewskiego") 
         {
-            data: start.to_string(),
-            tresc: opis.to_string(),
+            continue;
+        }
 
-        });
+        wyniki.push(Wylaczenie
+            {
+              data: start.to_string(),
+              tresc: opis.to_string(),  
+            }
+        );
     }
+
+    wyniki.sort_by(|a, b| a.data.cmp(&b.data));
+
+    wyniki.truncate(10);
+
     Ok(wyniki)
 }
    
