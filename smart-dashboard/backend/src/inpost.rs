@@ -1,21 +1,6 @@
-use serde::{Deserialize, Serialize};
+use serde::Serialize;
 use crate::pobieranie_z_api;
-
-#[derive(Deserialize)]
-struct ApiResponse {
-    current: Aktualne,
-}
-
-#[derive(Deserialize)]
-struct Aktualne {
-    values: Vec<Czujnik>,
-}
-
-#[derive(Deserialize)]
-struct Czujnik {
-    name: String,
-    value: Option<f64>,
-}
+use serde_json::Value;
 
 #[derive(Serialize)]
 pub struct InpostDoJson {
@@ -24,7 +9,14 @@ pub struct InpostDoJson {
     pub cisnienie: Option<f64>,
     pub pm25: Option<f64>,
     pub pm10: Option<f64>,
+    pub godzina: Option<String>,
 }
+
+
+
+
+
+
 
 pub fn pobierz_inpost() -> Result<InpostDoJson, String> {
     let url = "https://api-pl-points.easypack24.net/v1/points/ZUK03M/air-sensors";
@@ -34,27 +26,22 @@ pub fn pobierz_inpost() -> Result<InpostDoJson, String> {
         Err(err) => return Err(err),
     };
 
-    let dane: ApiResponse = match serde_json::from_str(&text) {
-        Ok(parsed) => parsed,
+    let json: Value = match serde_json::from_str(&text) {
+        Ok(v) => v,
         Err(err) => return Err(format!("blad json inpost: {err}")),
     };
 
-    let mut temp = None;
-    let mut wilgotnosc = None;
-    let mut cisnienie = None;
-    let mut pm25 = None;
-    let mut pm10 = None;
+    let pm25 = json["current"]["values"][1]["value"].as_f64();
+    let pm10 = json["current"]["values"][2]["value"].as_f64();
+    let cisnienie = json["current"]["values"][3]["value"].as_f64();
+    let wilgotnosc = json["current"]["values"][4]["value"].as_f64();
+    let temp = json["current"]["values"][5]["value"].as_f64();
 
-    for czujnik in dane.current.values {
-        match czujnik.name.as_str() {
-            "TEMPERATURE" => temp = czujnik.value,
-            "HUMIDITY" => wilgotnosc = czujnik.value,
-            "PRESSURE" => cisnienie = czujnik.value,
-            "PM25" => pm25 = czujnik.value,
-            "PM10" => pm10 = czujnik.value,
-            _ => {}
-        }
-    }
+    let godzina = match json["current"]["tillDateTime"].as_str()  // serde wypluwa option
+    {
+        Some(g) => Some(String::from(g)),
+        None => None,
+    };
 
     Ok(InpostDoJson {
         temp,
@@ -62,5 +49,6 @@ pub fn pobierz_inpost() -> Result<InpostDoJson, String> {
         cisnienie,
         pm25,
         pm10,
+        godzina
     })
 }

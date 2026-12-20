@@ -94,7 +94,7 @@ pub fn pobierz_pogoda_meteo() -> Result<Pogoda_do_json, String> { // albo strukt
     let cisnienie = dane.current.surface_pressure.round() as i32;
     let godzina = match dane.current.time.split_once('T') {
         Some((_, godzina_po_t)) => godzina_po_t.to_string(),
-        None => "brak".to_string(),
+        None => return Err(format!("zly format czasu: {}", dane.current.time))
     };
 
     //println!("Żukowo ({godzina}): {temp}°C, {cisnienie} hPa");

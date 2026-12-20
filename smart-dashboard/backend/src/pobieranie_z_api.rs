@@ -1,7 +1,16 @@
+use std::time::Duration;
+
 pub fn pobierz_tekst(url: &str) -> Result<String, String>{
+    
 
 
-    let mut response = match ureq::get(url).call() {
+    let mut response = match ureq::get(url)
+        .config()
+        .timeout_global(Some(Duration::from_secs(10)))
+        .build()
+        .call() 
+        
+        {
         Ok(resp) => resp,
         Err(err) => {
             return Err(format!("blad podczas pobierania {url}: {err}")); // format! zwarca string, println nic ()

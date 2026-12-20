@@ -30,6 +30,7 @@ pub fn pobierz_kalendarze() -> Result<Vec<Wydarzenie>, String>
     for badana_wartosc in text.split("BEGIN:VEVENT").skip(1)
     {
         let mut nazwa = String::new();
+        
         let mut data = String::new();
 
         for linia in badana_wartosc.lines()
