@@ -1,20 +1,20 @@
 use crate::pobieranie_z_api;
 use serde::Serialize;
 
-#[derive(Serialize)] // wzor do wyslania jsona
-pub struct Wydarzenie {
-    pub nazwa: String,
+#[derive(Serialize, PartialEq, Eq, PartialOrd, Ord)]
+pub struct Wydarzenie
+{
     pub data: String,
+    pub nazwa: String,
 }
 
-
-
-
-pub fn pobierz_kalendarze() -> Result<Vec<Wydarzenie>, String> 
+pub fn pobierz_kalendarze() -> Result<Vec<Wydarzenie>, String>
 {
+    let teraz_data = chrono::Local::now().date_naive();
+    let dzisiaj = teraz_data.format("%Y%m%d").to_string();
+    let jutro = (teraz_data + chrono::Duration::days(1)).format("%Y%m%d").to_string();
 
-    let url = "link_ics_google";
-
+    let url = "link_do_kalendarza";
 
     let text = match pobieranie_z_api::pobierz_tekst(url)
     {
@@ -22,43 +22,41 @@ pub fn pobierz_kalendarze() -> Result<Vec<Wydarzenie>, String>
         Err(err) => return Err(err),
     };
 
+    let mut wyniki = Vec::new();
+    let mut na_jutro = Vec::new();
+    let mut nazwa = String::new();
+    let mut data = String::new();
 
-    let mut wydarzenia = Vec::new();
-
-
-
-    for badana_wartosc in text.split("BEGIN:VEVENT").skip(1)
+    for linia in text.lines()
     {
-        let mut nazwa = String::new();
-        
-        let mut data = String::new();
-
-        for linia in badana_wartosc.lines()
+        if linia.starts_with("SUMMARY:")
         {
-            if linia == "END:VEVENT"
-            {
-                break;
-            }
-
-            let Some((klucz, wartosc)) = linia.split_once(':') else 
-            {
-                continue;
-            };
-        
-            if klucz == "SUMMARY" || klucz.starts_with("SUMMARY;") 
-            {
-                nazwa = wartosc.to_string();
-            } 
-            else if klucz == "DTSTART" || klucz.starts_with("DTSTART;") 
-            {
-                data = wartosc.to_string();
-            }
+            nazwa = linia.replace("SUMMARY:", "");
         }
+        else if linia.starts_with("DTSTART")
+        {
+            data = linia.to_string();
+        }
+        else if linia == "END:VEVENT"
+        {
+            if !nazwa.is_empty()
+            {
+                if data.contains(&dzisiaj)
+                {
+                    wyniki.push(Wydarzenie { data: "dzisiaj".to_string(), nazwa: nazwa.clone() });
+                }
+                else if data.contains(&jutro)
+                {
+                    na_jutro.push(Wydarzenie { data: "jutro".to_string(), nazwa: nazwa.clone() });
+                }
+            }
 
-        if !nazwa.is_empty() && !data.is_empty() {
-            wydarzenia.push(Wydarzenie { nazwa, data });
+            nazwa.clear();
+            data.clear();
         }
     }
 
-    Ok(wydarzenia)
+    wyniki.extend(na_jutro);
+
+    Ok(wyniki)
 }
