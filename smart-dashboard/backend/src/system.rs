@@ -1,6 +1,5 @@
 use serde::Serialize;
-use std::path::Path;
-use sysinfo::{Disks, System, MINIMUM_CPU_UPDATE_INTERVAL};
+use sysinfo::{System, MINIMUM_CPU_UPDATE_INTERVAL};
 
 #[derive(Serialize)]
 pub struct SystemDoJson {
@@ -22,5 +21,6 @@ pub fn pobierz_system() -> SystemDoJson {
         ram_uzyte_gb: sys.used_memory() / (1024 * 1024 * 1024),
         ram_total_gb: sys.total_memory() / (1024 * 1024 * 1024),
         uptime_min: System::uptime() / 60,
+        
     }
 }
