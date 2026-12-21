@@ -22,17 +22,51 @@ use tiny_http::{Server, Response};
 
 fn main()
 {
+
+    let mut zatrzymanie_serwera = false;
+
     let server = match Server::http("0.0.0.0:9999")
     {
         Ok(s) => s,
         Err(blad) => { eprintln!("Blad podczas odpalania serwera - {}", blad); std::process::exit(1); }
     };
 
+    println!("Serwer dziala na 127.0.0.1:9999");
 
-    for request in server.incoming_requests() 
+    loop 
     {
-        println!("zapytanie do linku - {}", request.url)
+        let request = match server.recv() // sluchamy zapytan
+        {
+            Ok(r) => r,
+            Err(blad) => {eprintln!("Podczas odbierania request byl blad - {}", blad); break}
+        };
+
+
+        let odpowiedz = match request.url() 
+        {
+            "/" => Response::from_string("Strona glowna dziala!"),
+            "/stop" => {zatrzymanie_serwera = true; Response::from_string("wylaczenie serwera")},
+            _ => Response::from_string("Nie ma takiej strony").with_status_code(404),
+            
+        };
+
+        //let _ = request.respond(odpowiedz); // wysyalnie odpowedzi do przegladarki
+
+
+        match request.respond(odpowiedz)
+        {
+            Ok(()) => {}, // mozna tez Ok(_) => {},
+            Err(blad) => eprintln!("Blad wysylania odpowiedzi do html -- {}", blad),
+        }
+
+
+
+        if zatrzymanie_serwera == true
+        {
+            break;
+        }
     }
 
-    println!("Serwer dziala na 127.0.0.1");
+   
+
 }
