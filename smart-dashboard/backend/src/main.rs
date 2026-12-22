@@ -22,7 +22,7 @@ use serde::Serialize;
 
 use tiny_http::{Server, Response};
 
-
+                        // biore kazde T ktore ma #[derive(Serialize)]”
 fn pakowanie_tekstu_do_json<T: Serialize>(dane: T) -> String
 {
     match serde_json::to_string(&dane)
@@ -61,6 +61,32 @@ fn main()
         let odpowiedz = match request.url() 
         {
             "/" => Response::from_string("Strona glowna dziala!"),
+
+
+
+            "/weather" => match weather::pobierz_pogoda_meteo()
+            {
+                Ok(dane) =>
+                {
+                    let json = pakowanie_tekstu_do_json(dane);
+                    Response::from_string(json)
+                },
+                Err(blad) =>
+                {
+                    eprintln!("Blad w /weather na main -- {}", blad);
+                    Response::from_string("blad podczas pobierania pogody").with_status_code(502)
+                }
+            }
+
+
+
+
+
+
+
+
+
+
             "/stop" => {zatrzymanie_serwera = true; Response::from_string("wylaczenie serwera")},
             _ => Response::from_string("Nie ma takiej strony").with_status_code(404),
             
