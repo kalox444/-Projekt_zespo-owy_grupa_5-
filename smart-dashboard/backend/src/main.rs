@@ -23,18 +23,41 @@ use serde::Serialize;
 use tiny_http::{Server, Response};
 
                         // biore kazde T ktore ma #[derive(Serialize)]”
-fn pakowanie_tekstu_do_json<T: Serialize>(dane: T) -> String
+// fn pakowanie_tekstu_do_json<T: Serialize>(dane: T) -> String
+// {
+//     match serde_json::to_string(&dane)
+//     {
+//         Ok(j) => j,
+//         Err(blad) => 
+//         {
+//             eprintln!("Blad podczas pakowania do json w main -- {}", blad);
+//             String::new()
+//         }
+//     }
+// }
+
+                    // biore kazde T ktore ma #[derive(Serialize)]” - wyniki z .rs jako result albo ok albo err, a wysyslamy json + kod hyyp 502 itd   
+fn pakowanie_tekstu_do_json<T: Serialize>(wynik: Result<T, String>) -> (String, u16)
 {
-    match serde_json::to_string(&dane)
+    match wynik
     {
-        Ok(j) => j,
-        Err(blad) => 
+        Ok(dane) => match serde_json::to_string(&dane)
         {
-            eprintln!("Blad podczas pakowania do json w main -- {}", blad);
-            String::new()
+            Ok(j) => (j, 200),
+            Err(blad) =>
+            {
+                eprintln!("Blad podczas pakowania do json w main -- {}", blad);
+                ("blad serializacji json".to_string(), 500)
+            }
+        },
+        Err(blad) =>
+        {
+            eprintln!("Blad podczas pobierania danych na main -- {}", blad);
+            ("blad podczas pobierania danych".to_string(), 502)
         }
     }
 }
+
 
 fn main()
 {
@@ -58,25 +81,14 @@ fn main()
         };
 
 
-        let odpowiedz = match request.url() 
+        let (tresc, kod) = match request.url() 
         {
-            "/" => Response::from_string("Strona glowna dziala!"),
+            "/" => ("Strona glowna dziala!".to_string(), 200),
 
 
 
-            "/weather" => match weather::pobierz_pogoda_meteo()
-            {
-                Ok(dane) =>
-                {
-                    let json = pakowanie_tekstu_do_json(dane);
-                    Response::from_string(json)
-                },
-                Err(blad) =>
-                {
-                    eprintln!("Blad w /weather na main -- {}", blad);
-                    Response::from_string("blad podczas pobierania pogody").with_status_code(502)
-                }
-            }
+            "/weather" => pakowanie_tekstu_do_json(weather::pobierz_pogoda_meteo()),
+          
 
 
 
@@ -86,14 +98,16 @@ fn main()
 
 
 
+            "/stop" => {zatrzymanie_serwera = true;("wylaczenie serwera".to_string(), 200)},
 
-            "/stop" => {zatrzymanie_serwera = true; Response::from_string("wylaczenie serwera")},
-            _ => Response::from_string("Nie ma takiej strony").with_status_code(404),
+            _ => ("Nie ma takiej strony".to_string(), 404),
             
         };
 
         //let _ = request.respond(odpowiedz); // wysyalnie odpowedzi do przegladarki
 
+
+        let odpowiedz = Response::from_string(tresc).with_status_code(kod); // sklejanie bo RESOPOBD to jednosc
 
         match request.respond(odpowiedz)
         {
