@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard</title>
+    <style>
+        .pudelko {
+            border: 1px solid black;
+            padding: 15px;
+            width: fit-content;
+        }
+    </style>
+</head>
+<body>
+<h1>Dashboard</h1>
+
+<div class="pudelko">
+    <div id="cpu">Pobieranie</div>
+    <div id="ram">Pobieranie</div>
+    <div id="uptime">Pobieranie</div>
+</div>
+
+<script>
+    fetch("/system")
+        .then(odp => odp.json())
+        .then(dane => {
+            document.getElementById("cpu").textContent = "CPU: " + dane.cpu + "%";
+            document.getElementById("ram").textContent = "RAM: " + dane.ram_uzyte_gb + " / " + dane.ram_total_gb + " GB";
+            document.getElementById("uptime").textContent = "Uptime: " + dane.uptime_min + " min";
+        });
+</script>
+</body>
+</html>
