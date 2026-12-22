@@ -81,21 +81,22 @@ fn main()
         };
 
 
-        let (tresc, kod) = match request.url() 
+        let odpowiedz = match request.url()  // reques.url() podaje sama koncowke &str /weather itd
         {
             "/" => ("Strona glowna dziala!".to_string(), 200),
 
 
 
             "/weather" => pakowanie_tekstu_do_json(weather::pobierz_pogoda_meteo()),
+            "/system"   => pakowanie_tekstu_do_json(Ok(system::pobierz_system())),
+            "/inpost"   => pakowanie_tekstu_do_json(inpost::pobierz_inpost()),
+            "/stock"    => pakowanie_tekstu_do_json(stock::pobierz_akcje()),
+            "/calendar" => pakowanie_tekstu_do_json(calendar::pobierz_kalendarze()),
+            "/energa"   => pakowanie_tekstu_do_json(energa::pobierz_energa()),
+            "/imgw"     => pakowanie_tekstu_do_json(imgw::pobierz_imgw()),
+
+
           
-
-
-
-
-
-
-
 
 
             "/stop" => {zatrzymanie_serwera = true;("wylaczenie serwera".to_string(), 200)},
@@ -107,9 +108,9 @@ fn main()
         //let _ = request.respond(odpowiedz); // wysyalnie odpowedzi do przegladarki
 
 
-        let odpowiedz = Response::from_string(tresc).with_status_code(kod); // sklejanie bo RESOPOBD to jednosc
+        let paczka_do_odeslania = Response::from_string(odpowiedz.0).with_status_code(odpowiedz.1); // sklejanie bo RESOPOBD to jednosc
 
-        match request.respond(odpowiedz)
+        match request.respond(paczka_do_odeslania)
         {
             Ok(()) => {}, // mozna tez Ok(_) => {},
             Err(blad) => eprintln!("Blad wysylania odpowiedzi do html -- {}", blad),
