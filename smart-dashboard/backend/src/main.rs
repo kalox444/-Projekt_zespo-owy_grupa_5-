@@ -17,8 +17,24 @@ mod energa;
 
 mod imgw;
 
+use serde::Serialize;
+
 
 use tiny_http::{Server, Response};
+
+
+fn pakowanie_tekstu_do_json<T: Serialize>(dane: T) -> String
+{
+    match serde_json::to_string(&dane)
+    {
+        Ok(j) => j,
+        Err(blad) => 
+        {
+            eprintln!("Blad podczas pakowania do json w main -- {}", blad);
+            String::new()
+        }
+    }
+}
 
 fn main()
 {
