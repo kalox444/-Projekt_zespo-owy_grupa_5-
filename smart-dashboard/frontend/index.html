@@ -3,31 +3,322 @@
 <head>
     <meta charset="UTF-8">
     <title>Dashboard</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            background: #121212;
+            color: #e5e7eb;
+            font-family: system-ui, -apple-system, sans-serif;
+            margin: 0;
+            padding: 24px;
+            line-height: 1.6;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        h1 {
+            margin: 0 0 20px 0;
+            font-size: 24px;
+        }
+
+        .siatka {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            align-items: stretch;
+        }
+
         .pudelko {
-            border: 1px solid black;
-            padding: 15px;
-            width: fit-content;
+            background: #1e1e1e;
+            border: 1px solid #333;
+            border-radius: 10px;
+            padding: 16px 20px;
+            min-width: 190px;
+            max-width: 380px;
+            font-size: 14px;
+        }
+
+        .pudelko > b {
+            display: block;
+            margin-bottom: 8px;
+            padding-bottom: 6px;
+            border-bottom: 1px solid #2e2e2e;
+            color: #60a5fa;
+            font-size: 13px;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+        }
+        .mapa-pudelko {
+            max-width: none;
+            width: 100%;
+            margin-top: 16px;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+        }
+
+        #mapa {
+            flex: 1;
+            width: 100%;
+            min-height: 350px;
+            border-radius: 6px;
         }
     </style>
 </head>
 <body>
 <h1>Dashboard</h1>
 
-<div class="pudelko">
-    <div id="cpu">Pobieranie</div>
-    <div id="ram">Pobieranie</div>
-    <div id="uptime">Pobieranie</div>
+<div class="siatka">
+    <div class="pudelko">
+        <b>System</b>
+        <div id="system">
+            <div id="cpu">Pobieranie</div>
+            <div id="ram">Pobieranie</div>
+            <div id="uptime">Pobieranie</div>
+        </div>
+    </div>
+
+    <div class="pudelko">
+        <b>Pogoda</b>
+        <div id="weather">
+            <div id="weather-temp">Pobieranie</div>
+            <div id="weather-cisnienie">Pobieranie</div>
+            <div id="weather-godzina">Pobieranie</div>
+        </div>
+    </div>
+
+    <div class="pudelko">
+        <b>InPost czujnik</b>
+        <div id="inpost">
+            <div id="inpost-temp">Pobieranie</div>
+            <div id="inpost-wilgotnosc">Pobieranie</div>
+            <div id="inpost-cisnienie">Pobieranie</div>
+            <div id="inpost-pm25">Pobieranie</div>
+            <div id="inpost-pm10">Pobieranie</div>
+            <div id="inpost-godzina">Pobieranie</div>
+        </div>
+    </div>
+
+    <div class="pudelko">
+        <b>Giełda</b>
+        <div id="stock">Pobieranie</div>
+    </div>
+
+    <div class="pudelko">
+        <b>Kalendarz</b>
+        <div id="calendar">Pobieranie</div>
+    </div>
+
+    <div class="pudelko">
+        <b>Energa (wyłączenia)</b>
+        <div id="energa">Pobieranie</div>
+    </div>
+
+    <div class="pudelko">
+        <b>IMGW (ostrzeżenia)</b>
+        <div id="imgw">Pobieranie</div>
+    </div>
 </div>
 
+<div class="pudelko mapa-pudelko">
+        <b>Google Maps - Korki </b>
+        <div id="mapa">Pobieranie</div>
+</div>
+
+
+
+
 <script>
-    fetch("/system")
-        .then(odp => odp.json())
-        .then(dane => {
-            document.getElementById("cpu").textContent = "CPU: " + dane.cpu + "%";
-            document.getElementById("ram").textContent = "RAM: " + dane.ram_uzyte_gb + " / " + dane.ram_total_gb + " GB";
-            document.getElementById("uptime").textContent = "Uptime: " + dane.uptime_min + " min";
-        });
+    function pobierzSystem() {
+        fetch("/system")
+            .then(odp => {
+                if (!odp.ok) throw new Error();
+                return odp.json();
+            })
+            .then(dane => {
+                document.getElementById("cpu").textContent = "CPU: " + dane.cpu + "%";
+                document.getElementById("ram").textContent = "RAM: " + dane.ram_uzyte_gb + " / " + dane.ram_total_gb + " GB";
+                document.getElementById("uptime").textContent = "Uptime: " + dane.uptime_min + " min";
+            })
+            .catch(() => {
+                document.getElementById("cpu").textContent = "Błąd pobierania";
+                document.getElementById("ram").textContent = "";
+                document.getElementById("uptime").textContent = "";
+            });
+    }
+
+    function pobierzWeather() {
+        fetch("/weather")
+            .then(odp => {
+                if (!odp.ok) throw new Error();
+                return odp.json();
+            })
+            .then(dane => {
+                document.getElementById("weather-temp").textContent = "Temp: " + dane.temp + "°C";
+                document.getElementById("weather-cisnienie").textContent = "Ciśnienie: " + dane.cisnienie + " hPa";
+                document.getElementById("weather-godzina").textContent = "Pomiar: " + dane.godzina;
+            })
+            .catch(() => {
+                document.getElementById("weather-temp").textContent = "Błąd pobierania";
+                document.getElementById("weather-cisnienie").textContent = "";
+                document.getElementById("weather-godzina").textContent = "";
+            });
+    }
+
+    function pobierzInpost() {
+        fetch("/inpost")
+            .then(odp => {
+                if (!odp.ok) throw new Error();
+                return odp.json();
+            })
+            .then(dane => {
+                document.getElementById("inpost-temp").textContent = "Temp: " + (dane.temp != null ? dane.temp + "°C" : "-");
+                document.getElementById("inpost-wilgotnosc").textContent = "Wilgotność: " + (dane.wilgotnosc != null ? dane.wilgotnosc + "%" : "-");
+                document.getElementById("inpost-cisnienie").textContent = "Ciśnienie: " + (dane.cisnienie != null ? dane.cisnienie + " hPa" : "-");
+                document.getElementById("inpost-pm25").textContent = "PM2.5: " + (dane.pm25 != null ? dane.pm25 : "-");
+                document.getElementById("inpost-pm10").textContent = "PM10: " + (dane.pm10 != null ? dane.pm10 : "-");
+                document.getElementById("inpost-godzina").textContent = "Pomiar: " + (dane.godzina ?? "-");
+            })
+            .catch(() => {
+                document.getElementById("inpost-temp").textContent = "Błąd pobierania";
+                document.getElementById("inpost-wilgotnosc").textContent = "";
+                document.getElementById("inpost-cisnienie").textContent = "";
+                document.getElementById("inpost-pm25").textContent = "";
+                document.getElementById("inpost-pm10").textContent = "";
+                document.getElementById("inpost-godzina").textContent = "";
+            });
+    }
+
+    function pobierzStock() {
+        fetch("/stock")
+            .then(odp => {
+                if (!odp.ok) throw new Error();
+                return odp.json();
+            })
+            .then(dane => {
+                const kontener = document.getElementById("stock");
+                kontener.textContent = "";
+                if (dane.length === 0) {
+                    kontener.textContent = "Brak danych";
+                    return;
+                }
+                dane.forEach(wpis => {
+                    const linia = document.createElement("div");
+                    linia.textContent = wpis.spolka + ": " + wpis.cena;
+                    kontener.appendChild(linia);
+                });
+            })
+            .catch(() => {
+                document.getElementById("stock").textContent = "Błąd pobierania";
+            });
+    }
+
+    function pobierzCalendar() {
+        fetch("/calendar")
+            .then(odp => {
+                if (!odp.ok) throw new Error();
+                return odp.json();
+            })
+            .then(dane => {
+                const kontener = document.getElementById("calendar");
+                kontener.textContent = "";
+                if (dane.length === 0) {
+                    kontener.textContent = "Brak wydarzeń";
+                    return;
+                }
+                dane.forEach(wpis => {
+                    const linia = document.createElement("div");
+                    linia.textContent = wpis.data + ": " + wpis.nazwa;
+                    kontener.appendChild(linia);
+                });
+            })
+            .catch(() => {
+                document.getElementById("calendar").textContent = "Błąd pobierania";
+            });
+    }
+
+    function pobierzEnerga() {
+        fetch("/energa")
+            .then(odp => {
+                if (!odp.ok) throw new Error();
+                return odp.json();
+            })
+            .then(dane => {
+                const kontener = document.getElementById("energa");
+                kontener.textContent = "";
+                if (dane.length === 0) {
+                    kontener.textContent = "Brak wyłączeń";
+                    return;
+                }
+                dane.forEach(wpis => {
+                    const linia = document.createElement("div");
+                    linia.textContent = wpis.data + " — " + wpis.tresc;
+                    kontener.appendChild(linia);
+                });
+            })
+            .catch(() => {
+                document.getElementById("energa").textContent = "Błąd pobierania";
+            });
+    }
+
+    function pobierzImgw() {
+        fetch("/imgw")
+            .then(odp => {
+                if (!odp.ok) throw new Error();
+                return odp.json();
+            })
+            .then(dane => {
+                const kontener = document.getElementById("imgw");
+                kontener.textContent = "";
+                if (dane.length === 0) {
+                    kontener.textContent = "Brak ostrzeżeń";
+                    return;
+                }
+                dane.forEach(wpis => {
+                    const linia = document.createElement("div");
+                    linia.textContent = wpis.zdarzenie + " (stopień " + wpis.stopien + ") " + wpis.od_kiedy + " – " + wpis.do_kiedy + ": " + wpis.tresc;
+                    kontener.appendChild(linia);
+                });
+            })
+            .catch(() => {
+                document.getElementById("imgw").textContent = "Błąd pobierania";
+            });
+    }
+
+    // 1. Pobierz wszystko od razu po otwarciu strony
+    pobierzSystem();
+    pobierzWeather();
+    pobierzInpost();
+    pobierzStock();
+    pobierzCalendar();
+    pobierzEnerga();
+    pobierzImgw();
+
+    // 2. Ustaw osobne czasy odświeżania (w milisekundach)
+    setInterval(pobierzSystem, 5 * 1000);           // co 5 sekund
+    setInterval(pobierzStock, 5 * 60 * 1000);       // co 5 minut
+    setInterval(pobierzInpost, 10 * 60 * 1000);     // co 10 minut
+    setInterval(pobierzWeather, 15 * 60 * 1000);    // co 15 minut
+    setInterval(pobierzImgw, 15 * 60 * 1000);       // co 15 minut
+    setInterval(pobierzCalendar, 30 * 60 * 1000);   // co 30 minut
+    setInterval(pobierzEnerga, 60 * 60 * 1000);     // co 1 godzinę
 </script>
+
+
+<script>
+    const mapa = L.map("mapa").setView([54.341, 18.362], 13);
+
+    L.tileLayer("https://{s}.google.com/vt/lyrs=m,traffic&hl=pl&x={x}&y={y}&z={z}", {
+        maxZoom: 20,
+        subdomains: ["mt0", "mt1", "mt2", "mt3"]
+    }).addTo(mapa);
+</script>
+
+
 </body>
 </html>
