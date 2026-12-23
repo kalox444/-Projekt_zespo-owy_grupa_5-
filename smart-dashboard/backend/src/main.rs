@@ -16,11 +16,15 @@ mod calendar;
 mod energa;
 
 mod imgw;
+mod smieci;
+
+
+
 
 use serde::Serialize;
 
 
-use tiny_http::{Server, Response};
+use tiny_http::{Server, Response, Header};
 
                         // biore kazde T ktore ma #[derive(Serialize)]”
 // fn pakowanie_tekstu_do_json<T: Serialize>(dane: T) -> String
@@ -83,7 +87,16 @@ fn main()
 
         let odpowiedz = match request.url()  // reques.url() podaje sama koncowke &str /weather itd
         {
-            "/" => ("Strona glowna dziala!".to_string(), 200),
+            "/" => match std::fs::read_to_string("../frontend/index.html")
+            {
+                Ok(index) => (index, 200),
+                Err(blad) =>
+                    {
+                        eprintln!("Blad podczas wyczytwania index.html -- {}", blad);
+                        ("brak pliku index.html".to_string(), 404)
+
+                    }
+            },
 
 
 
@@ -94,6 +107,7 @@ fn main()
             "/calendar" => pakowanie_tekstu_do_json(calendar::pobierz_kalendarze()),
             "/energa"   => pakowanie_tekstu_do_json(energa::pobierz_energa()),
             "/imgw"     => pakowanie_tekstu_do_json(imgw::pobierz_imgw()),
+            "/smieci"   => pakowanie_tekstu_do_json(smieci::pobierz_smieci()),
 
 
           
@@ -108,7 +122,15 @@ fn main()
         //let _ = request.respond(odpowiedz); // wysyalnie odpowedzi do przegladarki
 
 
-        let paczka_do_odeslania = Response::from_string(odpowiedz.0).with_status_code(odpowiedz.1); // sklejanie bo RESOPOBD to jednosc
+        let paczka_do_odeslania = if request.url() == "/"
+        {
+            let naglowek = Header::from_bytes("Content-Type", "text/html; charset=utf-8").unwrap();
+            Response::from_data(odpowiedz.0).with_status_code(odpowiedz.1).with_header(naglowek)
+        }
+        else
+        {
+            Response::from_string(odpowiedz.0).with_status_code(odpowiedz.1) // sklejanie bo RESOPOBD to jednosc
+        };
 
         match request.respond(paczka_do_odeslania)
         {

@@ -45,6 +45,7 @@ pub fn pobierz_pogoda_meteo() -> Result<PogodaDoJson, String>
     };
 
     let temp = temp_raw.round() as i32;
+    
     let cisnienie = cisnienie_raw.round() as i32;
 
     let godzina = match czas.split_once('T')

@@ -3,7 +3,8 @@ use serde::Serialize;
 use serde_json::Value;
 
 #[derive(Serialize)]
-pub struct Ostrzezenie {
+pub struct Ostrzezenie 
+{
     pub zdarzenie: String,
     pub stopien: String,
     pub od_kiedy: String,
@@ -11,7 +12,8 @@ pub struct Ostrzezenie {
     pub tresc: String,
 }
 
-pub fn pobierz_imgw() -> Result<Vec<Ostrzezenie>, String> {
+pub fn pobierz_imgw() -> Result<Vec<Ostrzezenie>, String> 
+{
     let url = "https://danepubliczne.imgw.pl/api/data/warningsmeteo";
 
     let text = match pobieranie_z_api::pobierz_tekst(url) 
@@ -30,7 +32,7 @@ pub fn pobierz_imgw() -> Result<Vec<Ostrzezenie>, String> {
     let lista = match json.as_array() 
     {
         Some(l) => l,
-        None => return Ok(Vec::new()),
+        None => return Err("brak danych imgw w json".to_string()),
     };
 
     let mut wyniki = Vec::new();
