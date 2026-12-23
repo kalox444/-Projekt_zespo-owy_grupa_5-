@@ -1,0 +1,7 @@
+CREATE TABLE IF NOT EXISTS pomiary (
+    id       INTEGER PRIMARY KEY AUTOINCREMENT,
+    czas     INTEGER NOT NULL,
+    zrodlo   TEXT NOT NULL,
+    parametr TEXT NOT NULL,
+    wartosc  REAL NOT NULL
+);
