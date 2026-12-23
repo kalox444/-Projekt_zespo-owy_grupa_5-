@@ -123,6 +123,13 @@
         <b>IMGW (ostrzeżenia)</b>
         <div id="imgw">Pobieranie</div>
     </div>
+
+    <div class="pudelko">
+        <b>Śmieci</b>
+        <div id="smieci">Pobieranie</div>
+    </div>
+
+
 </div>
 
 <div class="pudelko mapa-pudelko">
@@ -266,6 +273,7 @@
             });
     }
 
+
     function pobierzImgw() {
         fetch("/imgw")
             .then(odp => {
@@ -290,6 +298,44 @@
             });
     }
 
+
+    function pobierzSmieci() {
+        fetch("/smieci")
+            .then(odp => {
+                if (!odp.ok) throw new Error();
+                return odp.json();
+            })
+            .then(dane => {
+                const kontener = document.getElementById("smieci");
+                kontener.textContent = "";
+                if (dane.length === 0) {
+                    kontener.textContent = "Brak odbiorów w najbliższych 7 dniach";
+                    return;
+                }
+                const dzisiaj = new Date().toLocaleDateString("sv-SE");
+                dane.forEach(wpis => {
+                    const linia = document.createElement("div");
+                    linia.textContent = wpis.data + " — " + wpis.rodzaj;
+                    linia.style.color = wpis.data === dzisiaj ? "#f87171" : "#4ade80";
+                    kontener.appendChild(linia);
+                });
+            })
+            .catch(() => {
+                document.getElementById("smieci").textContent = "Błąd pobierania";
+            });
+    }
+
+
+
+
+
+
+
+
+
+
+
+
     // 1. Pobierz wszystko od razu po otwarciu strony
     pobierzSystem();
     pobierzWeather();
@@ -298,6 +344,7 @@
     pobierzCalendar();
     pobierzEnerga();
     pobierzImgw();
+    pobierzSmieci();
 
     // 2. Ustaw osobne czasy odświeżania (w milisekundach)
     setInterval(pobierzSystem, 5 * 1000);           // co 5 sekund
@@ -307,6 +354,8 @@
     setInterval(pobierzImgw, 15 * 60 * 1000);       // co 15 minut
     setInterval(pobierzCalendar, 30 * 60 * 1000);   // co 30 minut
     setInterval(pobierzEnerga, 60 * 60 * 1000);     // co 1 godzinę
+    setInterval(pobierzSmieci, 60 * 60 * 1000); //
+
 </script>
 
 
